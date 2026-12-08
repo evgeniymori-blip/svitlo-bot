@@ -1,0 +1,12 @@
+# Cloudflare Worker для Світло-бота
+name = "svitlo-bot"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "e2b5ac4cd4fe4921b243d1e79464bce8"
+
+[triggers]
+crons = ["*/5 * * * *"]
