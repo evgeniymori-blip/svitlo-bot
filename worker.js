@@ -23,7 +23,6 @@ const REMIND_BEFORE_OFF = 30;  // хв до вимкнення
 const REMIND_BEFORE_ON = 30;   // хв до ввімкнення
 const DATA_URL =
   "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Prykarpattiaoblenerho.json";
-const STALE_HOURS = 3;
 const FAIL_LIMIT = 12;         // ~1 год невдалих перевірок
 const TZ = "Europe/Kyiv";
 const GROUPS = ["1.1", "1.2", "2.1", "2.2", "3.1", "3.2", "4.1", "4.2", "5.1", "5.2", "6.1", "6.2"];
@@ -206,7 +205,7 @@ const getJSON = async (env, key, fallback) => {
 };
 const putJSON = (env, key, v) => env.STATE.put(key, JSON.stringify(v));
 const getUsers = (env) => getJSON(env, "users", {}); // {chatId: {group, remind, name}}
-const newState = () => ({ days: {}, sent: [], first_run: true, stale_warned: false, fails: 0 });
+const newState = () => ({ days: {}, sent: [], first_run: true, fails: 0 });
 
 // ------------------------------------------------------------- повідомлення від людей
 async function handleMessage(env, msg) {
@@ -327,15 +326,6 @@ export async function check(env, now = Date.now(), dataOverride = null) {
         }
       }
     }
-  }
-
-  // 3) дані «застигли»?
-  if (data.lastUpdated) {
-    const ageH = (now - Date.parse(data.lastUpdated)) / 3600000;
-    if (ageH > STALE_HOURS && !state.stale_warned) {
-      everyone(`⚠️ Дані не оновлювалися вже ${Math.floor(ageH)} год. Перевір графік на svitlo.oe.if.ua`);
-      state.stale_warned = true;
-    } else if (ageH <= STALE_HOURS) state.stale_warned = false;
   }
 
   // прибирання
